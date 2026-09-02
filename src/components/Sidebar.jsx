@@ -27,7 +27,7 @@ function TreeNode({ node, depth }) {
   const entries = Object.values(node.children).sort((a, b) => {
     // folders before files, then alphabetical
     if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
-    return a.name?.localeCompare(b.name) ?? a.path.localeCompare(b.path);
+    return a.name.localeCompare(b.name);
   });
 
   return (
@@ -80,12 +80,16 @@ export default function Sidebar({ theme, onToggleTheme, mobileOpen, onClose }) {
         ))}
       </nav>
       <div className="sidebar-footer">
-         Contact
-        <Link to="/contact" className="footer-name-btn">
-          Satvik
-        </Link>
-        to add anything.
-       Made with<span className="heart">♥</span>{' '}
+        <div className="footer-line">
+          Contact{' '}
+          <Link to="/contact" className="footer-name-btn">
+            Satvik
+          </Link>{' '}
+          to add anything.
+        </div>
+        <div className="footer-line">
+          Made with <span className="heart">♥</span>
+        </div>
       </div>
     </aside>
   );

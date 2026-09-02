@@ -1,4 +1,4 @@
-// small, dependency-free per-extension icon — color is the primary signal,
+// small, dependency-free per-extension icon - color is the primary signal,
 // shape only splits into "document" vs "image" since that's the real distinction
 // notes come in (text-based files vs pictures)
 const COLORS = {

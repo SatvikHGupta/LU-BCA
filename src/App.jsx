@@ -32,7 +32,7 @@ export default function App() {
   const location = useLocation();
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.dataset.theme = theme;
     localStorage.setItem('notes-theme', theme);
   }, [theme]);
 
@@ -41,9 +41,17 @@ export default function App() {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  // stop the page scrolling behind the drawer while it's open
+  // stop the page scrolling behind the drawer while it's open, and let
+  // Escape close it too (backdrop click isn't keyboard-reachable by design,
+  // same as the lightbox, so Escape is the real keyboard path)
   useEffect(() => {
     document.body.style.overflow = sidebarOpen ? 'hidden' : '';
+    if (!sidebarOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [sidebarOpen]);
 
   return (
@@ -59,6 +67,7 @@ export default function App() {
         <span className="mobile-topbar-title">Notes</span>
       </div>
 
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- decorative backdrop, Escape (above) is the real keyboard path */}
       <div
         className={`sidebar-backdrop${sidebarOpen ? ' is-open' : ''}`}
         onClick={() => setSidebarOpen(false)}

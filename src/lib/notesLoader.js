@@ -61,7 +61,7 @@ function buildTree(files) {
     segments.forEach((segment, i) => {
       const isLeaf = i === segments.length - 1;
       if (isLeaf) {
-        node.children[segment] = { type: 'file', ...file };
+        node.children[segment] = { type: 'file', name: segment, ...file };
       } else {
         if (!node.children[segment]) {
           node.children[segment] = {

@@ -156,13 +156,22 @@ a {
 .sidebar-footer {
   flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 4px;
   padding: 12px;
   border-top: 1px solid var(--border);
   font-size: 0.78rem;
   color: var(--text-muted);
+  text-align: center;
+}
+
+.footer-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .sidebar-footer .heart {
@@ -432,60 +441,86 @@ details[open].tree-folder > summary .caret {
 }
 
 .contact-intro {
-  max-width: 620px;
+  max-width: 560px;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.7;
   margin-bottom: 28px;
 }
 
-.contact-links {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 460px;
+/* the one deliberate, bold element on this page - styled like an actual
+   index card dropped on the desk, fitting a notes app rather than another
+   generic bordered "feature card" */
+.notes-callout {
+  display: block;
+  max-width: 420px;
+  padding: 20px 22px;
+  margin-bottom: 36px;
+  border: 1.5px dashed var(--accent-dim);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  text-decoration: none;
+  color: var(--text);
+  transform: rotate(-0.6deg);
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-.contact-link {
+.notes-callout:hover {
+  transform: rotate(0deg);
+  border-color: var(--accent);
+}
+
+.notes-callout-heading {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0 0 6px;
+}
+
+.notes-callout-body {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* everything below is quiet on purpose - a plain divided list instead of
+   three more identically-boxed cards repeating the same treatment */
+.contact-list {
+  max-width: 420px;
+  border-top: 1px solid var(--border);
+}
+
+.contact-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--border);
   text-decoration: none;
   color: var(--text);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-.contact-link:hover {
-  border-color: var(--accent);
+.contact-row:hover {
   background: var(--accent-soft);
 }
 
-.contact-icon {
+.contact-row-icon {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--accent-soft);
+  width: 30px;
+  text-align: center;
   color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
-.contact-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.contact-row-label {
+  font-size: 0.68rem;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
-.contact-value {
+.contact-row-value {
   font-size: 0.92rem;
   font-weight: 500;
 }
@@ -543,14 +578,33 @@ details[open].tree-folder > summary .caret {
   font-size: 0.9rem;
 }
 
-.note-body.docx img {
+/* ---------- docx viewer (docx-preview renders real page layout) ---------- */
+
+.docx-viewer {
   max-width: 100%;
-  border-radius: 6px;
-  border: 1px solid var(--border);
 }
 
-.note-body.docx p {
-  margin: 0 0 14px;
+.docx-render-target {
+  overflow-x: auto;
+  padding: 4px 0 24px;
+}
+
+/* docx-preview renders each page as white "paper" (as authored in Word) -
+   let it sit as a card on top of our theme instead of forcing our colors
+   into it, same idea as the pdf viewer showing the pdf untouched */
+.docx-render-target .docx-wrapper {
+  background: transparent !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.docx-render-target .docx-wrapper > section.docx {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  flex-shrink: 0;
 }
 
 /* syntax highlighting tokens - custom-mapped so it matches both themes */
@@ -579,6 +633,11 @@ details[open].tree-folder > summary .caret {
 
 .image-viewer {
   max-width: 780px;
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
 }
 
 .image-viewer img {

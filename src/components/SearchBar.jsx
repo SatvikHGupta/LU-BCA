@@ -15,8 +15,9 @@ export default function SearchBar() {
           { name: 'content', weight: 0.4 },
           { name: 'path', weight: 0.2 },
         ],
-        threshold: 0.35,
+        threshold: 0.25,
         ignoreLocation: true,
+        minMatchCharLength: 2,
       }),
     []
   );

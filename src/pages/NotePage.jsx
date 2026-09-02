@@ -7,42 +7,9 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { findFileByPath } from '../lib/notesLoader.js';
 import PdfViewer from '../components/PdfViewer.jsx';
+import DocxViewer from '../components/DocxViewer.jsx';
 
-const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
-
-function useDocxHtml(file) {
-  const [html, setHtml] = useState(null);
-
-  useEffect(() => {
-    if (!file || file.ext !== 'docx') return;
-    let cancelled = false;
-    setHtml(null);
-
-    (async () => {
-      const mammoth = await import('mammoth');
-      const url = await file.loadUrl();
-      const res = await fetch(url);
-      const arrayBuffer = await res.arrayBuffer();
-      const result = await mammoth.convertToHtml(
-        { arrayBuffer },
-        {
-          convertImage: mammoth.images.imgElement((image) =>
-            image.read('base64').then((data) => ({
-              src: `data:${image.contentType};base64,${data}`,
-            }))
-          ),
-        }
-      );
-      if (!cancelled) setHtml(result.value);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [file]);
-
-  return html;
-}
+const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']);
 
 // shared lazy-URL loader for anything binary: pdf, images
 function useAssetUrl(file, shouldLoad) {
@@ -136,26 +103,32 @@ function ImageViewer({ url, filename }) {
 
   return (
     <>
-      <div className="image-viewer">
-        <img src={url} alt={filename} onClick={() => setOpen(true)} />
-      </div>
+      <button
+        type="button"
+        className="image-viewer"
+        onClick={() => setOpen(true)}
+        aria-label={`View ${filename} full size`}
+      >
+        <img src={url} alt={filename} />
+      </button>
       {open && (
-        <div className="lightbox" onClick={() => setOpen(false)}>
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- decorative backdrop, Escape above is the real keyboard path
+        <div
+          className="lightbox"
+          onClick={(e) => {
+            // only the backdrop itself closes it - clicking the image
+            // shouldn't, and this way the image needs no handler of its own
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
           <button
             className="lightbox-close"
             aria-label="Close"
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen(false);
-            }}
+            onClick={() => setOpen(false)}
           >
             ✕
           </button>
-          <img
-            src={url}
-            alt={filename}
-            onClick={(e) => e.stopPropagation()}
-          />
+          <img src={url} alt={filename} />
         </div>
       )}
     </>
@@ -167,10 +140,10 @@ export default function NotePage() {
   const path = '/' + params['*'];
   const file = findFileByPath(path);
 
-  const isImage = file && IMAGE_EXTS.includes(file.ext);
+  const isImage = file && IMAGE_EXTS.has(file.ext);
   const isPdf = file?.ext === 'pdf';
+  const isDocx = file?.ext === 'docx';
 
-  const docxHtml = useDocxHtml(file?.ext === 'docx' ? file : null);
   const assetUrl = useAssetUrl(file, isPdf || isImage);
 
   if (!file) {
@@ -228,15 +201,7 @@ export default function NotePage() {
             <div className="loading-state">Loading image...</div>
           ))}
 
-        {file.ext === 'docx' &&
-          (docxHtml ? (
-            <div
-              className="note-body docx"
-              dangerouslySetInnerHTML={{ __html: docxHtml }}
-            />
-          ) : (
-            <div className="loading-state">Converting document...</div>
-          ))}
+        {isDocx && <DocxViewer file={file} />}
       </div>
     </div>
   );
