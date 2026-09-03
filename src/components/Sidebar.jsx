@@ -49,20 +49,57 @@ function TreeNode({ node, depth }) {
   );
 }
 
-export default function Sidebar({ theme, onToggleTheme, mobileOpen, onClose }) {
+// chevron used on the desktop collapse toggle, flips via CSS when collapsed
+function CollapseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+      <path
+        d="M15 5l-7 7 7 7"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function Sidebar({
+  theme,
+  onToggleTheme,
+  mobileOpen,
+  onClose,
+  collapsed,
+  onToggleCollapse,
+}) {
   const topLevel = Object.values(notesTree.children).sort((a, b) =>
     a.name.localeCompare(b.name)
   );
 
   return (
-    <aside className={`sidebar${mobileOpen ? ' is-open' : ''}`}>
+    <aside
+      className={`sidebar${mobileOpen ? ' is-open' : ''}${
+        collapsed ? ' is-collapsed' : ''
+      }`}
+    >
       <div className="sidebar-header">
         <div className="sidebar-header-row">
           <div>
-            <h1>Notes</h1>
+            {/* "Notes" now links back to the home page */}
+            <Link to="/" className="sidebar-header-link">
+              <h1>LU BCA Notes</h1>
+            </Link>
           </div>
           <div className="sidebar-header-actions">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <button
+              className="sidebar-collapse-btn"
+              onClick={onToggleCollapse}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              <CollapseIcon />
+            </button>
             <button
               className="sidebar-close-btn"
               onClick={onClose}
@@ -73,7 +110,9 @@ export default function Sidebar({ theme, onToggleTheme, mobileOpen, onClose }) {
           </div>
         </div>
       </div>
-      <SearchBar />
+      <div className="sidebar-search-wrap">
+        <SearchBar />
+      </div>
       <nav className="sidebar-tree">
         {topLevel.map((node) => (
           <TreeNode key={node.name} node={node} depth={0} />

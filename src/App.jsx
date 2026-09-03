@@ -13,6 +13,11 @@ function getInitialTheme() {
     : 'dark';
 }
 
+// desktop sidebar collapse state, remembered across visits
+function getInitialCollapsed() {
+  return localStorage.getItem('notes-sidebar-collapsed') === '1';
+}
+
 function HamburgerIcon() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -29,12 +34,17 @@ function HamburgerIcon() {
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(getInitialCollapsed);
   const location = useLocation();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('notes-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('notes-sidebar-collapsed', sidebarCollapsed ? '1' : '0');
+  }, [sidebarCollapsed]);
 
   // close the mobile drawer automatically whenever the route changes
   useEffect(() => {
@@ -80,6 +90,8 @@ export default function App() {
         }
         mobileOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
 
       <main className="main">
