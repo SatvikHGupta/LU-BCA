@@ -10,20 +10,22 @@ Put files anywhere under `/notes`, following this shape:
 
 ```
 notes/
-  semester-1/
-    notes/
-      os/
-        01-introduction.md
-        02-scheduling.md
-      dbms/
-        01-normalization.md
-    pyqs/
-      os/
+  BCA Core/
+    Semester 1/
+      Notes/
+        OS/
+          01-introduction.md
+          02-scheduling.docx
+        DBMS/
+          01-normalization.txt
+      PYQs/
         2023-midsem.pdf
-      dbms/
-        2023-endsem.docx
-  semester-2/
-    ...
+        2024-endsem.pdf
+    Semester 2/
+      ...
+  BCA AI & ML/
+    Semester 1/
+      ...
 ```
 
 Rules that matter:
@@ -78,9 +80,3 @@ npm run dev
   via a hamburger button in a top bar; closes automatically on navigation
   and respects safe-area insets on notched devices.
 
-## Known limitation
-
-Search indexes full text for `.md`/`.txt` files, but only filenames for
-`.pdf`/`.docx` (their text isn't extracted at build time). If you want
-full-text search inside PDFs later, that's a `pdf.js`-based extraction
-step worth adding - not included here to keep the build fast and simple.

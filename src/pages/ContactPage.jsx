@@ -9,7 +9,7 @@ export default function ContactPage() {
     );
 
   return (
-    <div>
+    <div className="contact-page">
       <div className="note-header">
         <div className="breadcrumb">About</div>
         <h1>Contact</h1>
