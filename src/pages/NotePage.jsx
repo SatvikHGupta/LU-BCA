@@ -1,3 +1,4 @@
+import ShareButton from '../components/ShareButton.jsx';
 // renders the right viewer for whatever extension the current file has.
 // content/url and heavy viewer bundles are fetched lazily only when opened
 import { Suspense, lazy, useEffect, useState } from 'react';
@@ -230,6 +231,7 @@ export default function NotePage() {
         </div>
         <div className="note-header-actions">
           {(isPdf || isImage) && <OpenInNewTabButton url={assetUrl} />}
+          <ShareButton title={filename} />
           <DownloadButton file={file} />
         </div>
       </div>

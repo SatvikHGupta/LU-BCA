@@ -1,3 +1,95 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/((?!robots\\.txt).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(GPTBot|ClaudeBot|anthropic-ai|Claude-Web|CCBot|Bytespider|Amazonbot|meta-externalagent|FacebookBot|cohere-ai|cohere-training|Diffbot|AI2Bot|MistralAI-Training|ImagesiftBot|Omgilibot|Timpibot|ExaBot|ExaSearchBot|AhrefsBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot|PetalBot).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/((?!robots\\.txt).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(HeadlessChrome|PhantomJS|python-requests|python-httpx|python-urllib|aiohttp|Scrapy|Go-http-client|node-fetch|axios|okhttp|libwww-perl|Java/|curl/|Wget/).*"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/((?!robots\\.txt).*)",
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent"
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/([^/]+\\.(php|asp|aspx|env|sql)|wp-.*|\\.git.*|\\.env.*)",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/((?!robots\\.txt$|ai\\.html$|about/?$|sitemap\\.xml$|[a-f0-9]{32}\\.txt$).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(ChatGPT-User|OAI-SearchBot|Claude-User|Claude-SearchBot|PerplexityBot|Perplexity-User|MistralAI-User|DuckAssistBot|meta-externalfetcher|Amzn-User|YouBot).*"
+        }
+      ],
+      "dest": "/ai.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.ico|favicon.svg|og.png|site.webmanifest|apple-touch-icon.png|icon-192.png|icon-512.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(robots.txt|sitemap.xml)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

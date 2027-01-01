@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { seoPlugin } from './seo-plugin.js';
 
 const TEXT_EXTS = new Set(['md', 'txt']);
 const SUPPORTED_EXTS = new Set([
@@ -197,7 +198,11 @@ function notesPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), notesPlugin()],
+  plugins: [
+    react(),
+    notesPlugin(),
+    seoPlugin((root) => scanNotes(root).map((e) => ({ ...e, url: `/${buildAssetFileName(e)}` }))),
+  ],
   build: {
     // Prevent small files (<4 KB) from being inlined as data: URLs, which
     // browsers often block when opened in a new tab.

@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar.jsx';
 import FolderExplorer from './components/FolderExplorer.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
+import { seoFor } from './lib/seo.js';
 import Home from './pages/Home.jsx';
 import {
   findFileByPath,
@@ -11,6 +13,7 @@ import {
 
 const NotePage = lazy(() => import('./pages/NotePage.jsx'));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
+const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 
 function ContentRoute() {
   const location = useLocation();
@@ -85,6 +88,19 @@ export default function App() {
       highestHistoryIdxRef.current = idx;
     }
   }, [location]);
+
+  // keep head tags in sync on client-side navigation
+  useEffect(() => {
+    const path = location.pathname.replace(/(.)\/+$/, '$1');
+    const node = folderPathnameToFolderNode(path) || findFileByPath(notePathnameToFilePath(path));
+    const meta = seoFor(node, path);
+    const set = (sel, attr, val) => document.querySelector(sel)?.setAttribute(attr, val);
+    document.title = meta.title;
+    set('meta[name="description"]', 'content', meta.description);
+    set('meta[name="robots"]', 'content', meta.noindex ? 'noindex' : 'index,follow,max-image-preview:large');
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = new URL(path, canonical.href).href;
+  }, [location.pathname]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -275,13 +291,16 @@ export default function App() {
             {swipeHint === 'back' ? '← Back' : 'Forward →'}
           </div>
         )}
+        <ErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<div className="loading-state">Loading...</div>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/*" element={<ContentRoute />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );

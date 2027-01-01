@@ -1702,3 +1702,8 @@ details[open].tree-folder > summary .caret {
     padding: 12px;
   }
 }
+
+.about-page { max-width: 760px; line-height: 1.7; overflow-wrap: anywhere; }
+.about-page a { color: inherit; text-underline-offset: 3px; }
+.about-page h2 { margin-top: 32px; font-size: 1.25rem; }
+.about-page h3 { margin-top: 20px; font-size: 1rem; }

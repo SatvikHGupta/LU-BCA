@@ -501,6 +501,8 @@ export default function PdfViewer({ url }) {
   };
 
   const onKeyDown = (e) => {
+    // leave modified arrows (Alt+Left = back) to the app
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.tagName === 'INPUT' || numPages <= 0) return;
     if (e.key === 'PageDown' || e.key === 'ArrowRight') {
       e.preventDefault();

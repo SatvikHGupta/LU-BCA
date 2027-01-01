@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "indexnow": "node scripts/indexnow.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
